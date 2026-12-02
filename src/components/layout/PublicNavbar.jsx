@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { brand, publicNavItems } from '../../config/site';
+import logo from '../../assets/logo.png';
 
 export default function PublicNavbar() {
   const [open, setOpen] = useState(false);
@@ -10,10 +11,9 @@ export default function PublicNavbar() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3" aria-label={`${brand.name} NERD Portal home`}>
+          <img src={logo} alt="" className="h-12 w-12 object-contain" />
           <div className="leading-tight">
-            <div className="text-lg font-extrabold text-[#14345f]">
-              {brand.shortName} <span className="italic text-brand-gold">Services</span>
-            </div>
+            <div className="text-base font-extrabold text-[#14345f] sm:text-lg">{brand.shortName} <span className="italic text-brand-gold">Services</span></div>
             <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-teal">NERD Registration Portal</div>
           </div>
         </Link>
@@ -36,7 +36,7 @@ export default function PublicNavbar() {
           <Link to="/login" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300">
             Login
           </Link>
-          <Link to="/register" className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
+          <Link to="/register" className="rounded-md bg-brand-teal px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90">
             Start Registration
           </Link>
         </div>
@@ -57,7 +57,7 @@ export default function PublicNavbar() {
             <Link to="/login" onClick={() => setOpen(false)} className="mt-2 rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-slate-700">
               Login
             </Link>
-            <Link to="/register" onClick={() => setOpen(false)} className="rounded-lg bg-slate-900 px-3 py-2 text-center text-sm font-semibold text-white">
+            <Link to="/register" onClick={() => setOpen(false)} className="rounded-lg bg-brand-teal px-3 py-2 text-center text-sm font-semibold text-white">
               Start Registration
             </Link>
           </div>

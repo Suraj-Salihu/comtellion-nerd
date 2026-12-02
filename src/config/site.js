@@ -19,9 +19,8 @@ export const contactInfo = {
 
 export const publicNavItems = [
   { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
-  { label: 'Services', to: '/services' },
-  { label: 'How It Works', to: '/how-it-works' },
+  { label: 'How it works', to: '/#process' },
+  { label: 'Track application', to: '/track' },
   { label: 'Contact', to: '/contact' },
 ];
 
