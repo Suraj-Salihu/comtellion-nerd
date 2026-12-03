@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react';
+import slide1 from '../assets/slide1.jpeg';
+import slide2 from '../assets/slide2.jpeg';
+import slide3 from '../assets/slide3.jpeg';
 import { ArrowDown, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { contactInfo } from '../../config/site';
 
 const slides = [
   {
-    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85',
-    alt: 'University graduates celebrating their achievement',
+    image: slide1,
+    alt: 'Comtellion Services NERD registration portal',
     label: 'Your next chapter starts here',
   },
   {
-    image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85',
-    alt: 'University students studying together',
+    image: slide2,
+    alt: 'NERD academic credential registration',
     label: 'Made for your academic journey',
   },
   {
-    image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Students learning in a university classroom',
+    image: slide3,
+    alt: 'NERD clearance for NYSC',
     label: 'One step closer to graduation',
   },
 ];
