@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import slide1 from '../assets/slide1.jpeg';
-import slide2 from '../assets/slide2.jpeg';
-import slide3 from '../assets/slide3.jpeg';
+import slide1 from '../../assets/slide1.jpeg';
+import slide2 from '../../assets/slide2.jpeg';
+import slide3 from '../../assets/slide3.jpeg';
 import { ArrowDown, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { contactInfo } from '../../config/site';
