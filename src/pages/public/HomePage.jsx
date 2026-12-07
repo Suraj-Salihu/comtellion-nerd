@@ -113,23 +113,37 @@ export default function HomePage() {
           </div>
 
           <div className="relative min-w-0">
-            <div className="relative h-[360px] overflow-hidden rounded-2xl bg-[#18354b] shadow-xl sm:h-[440px]">
+            <div className={`relative overflow-hidden rounded-2xl shadow-xl ${activeSlide === 2 ? 'aspect-[16/9] bg-[#f3f6f3] sm:aspect-auto sm:h-[440px]' : 'h-[360px] bg-[#18354b] sm:h-[440px]'}`}>
               {slides.map((slide, index) => (
                 <img
                   key={slide.image}
                   src={slide.image}
                   alt={slide.alt}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${activeSlide === index ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${index === 2 ? 'bg-[#f3f6f3] object-contain' : 'object-cover'} ${activeSlide === index ? 'opacity-100' : 'opacity-0'}`}
                   fetchPriority={index === 0 ? 'high' : 'auto'}
                 />
               ))}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#102b3b]/80 via-[#102b3b]/10 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white sm:p-8">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f2d89a]">For NYSC Registration</p>
-                  <p className="mt-2 text-xl font-bold sm:text-2xl">{slides[activeSlide].label}</p>
-                </div>
-                <div className="flex shrink-0 gap-2">
+              {activeSlide !== 2 && (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102b3b]/80 via-[#102b3b]/10 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white sm:p-8">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f2d89a]">For NYSC Registration</p>
+                      <p className="mt-2 text-xl font-bold sm:text-2xl">{slides[activeSlide].label}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button type="button" onClick={() => showSlide(-1)} aria-label="Previous image" className="rounded-full border border-white/50 bg-black/20 p-2.5 transition hover:bg-white/20">
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      <button type="button" onClick={() => showSlide(1)} aria-label="Next image" className="rounded-full border border-white/50 bg-black/20 p-2.5 transition hover:bg-white/20">
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+              {activeSlide === 2 && (
+                <div className="absolute right-4 top-4 flex gap-2 text-white">
                   <button type="button" onClick={() => showSlide(-1)} aria-label="Previous image" className="rounded-full border border-white/50 bg-black/20 p-2.5 transition hover:bg-white/20">
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -137,8 +151,8 @@ export default function HomePage() {
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 </div>
-              </div>
-              <div className="absolute right-6 top-6 flex gap-1.5" aria-label={`Image ${activeSlide + 1} of ${slides.length}`}>
+              )}
+              <div className={`absolute flex gap-1.5 ${activeSlide === 2 ? 'right-28 top-6' : 'right-6 top-6'}`} aria-label={`Image ${activeSlide + 1} of ${slides.length}`}>
                 {slides.map((slide, index) => (
                   <button
                     key={slide.image}
