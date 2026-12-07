@@ -131,7 +131,7 @@ export default function NewApplicationPage() {
               </div>
               <div className="mt-5 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
-                Please review the information before you submit this demo application.
+                Please review the information before you submit your application.
               </div>
             </div>
           </div>

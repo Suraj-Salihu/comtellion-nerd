@@ -3,7 +3,7 @@ import DashboardHeader from '../../components/layout/DashboardHeader';
 export default function AdminNotificationsPage() {
   return (
     <div>
-      <DashboardHeader title="Notifications" subtitle="Broadcast updates to customers and staff" userName="Aisha Bello" />
+      <DashboardHeader title="Notifications" subtitle="Broadcast updates to customers and staff" />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="grid gap-5 lg:grid-cols-[1fr_0.5fr]">

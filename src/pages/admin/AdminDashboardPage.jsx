@@ -6,7 +6,7 @@ import { adminApplicationRows, dashboardStats, recentActivities } from '../../da
 export default function AdminDashboardPage() {
   return (
     <div>
-      <DashboardHeader title="Admin Overview" subtitle="Monitoring operational performance and service delivery" userName="Aisha Bello" />
+      <DashboardHeader title="Admin Overview" subtitle="Monitoring operational performance and service delivery" />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {dashboardStats.map((item, index) => (

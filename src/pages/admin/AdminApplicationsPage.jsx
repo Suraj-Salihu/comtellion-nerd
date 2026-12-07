@@ -17,7 +17,7 @@ export default function AdminApplicationsPage() {
 
   return (
     <div>
-      <DashboardHeader title="Applications" subtitle="Manage customer registrations and internal review" userName="Aisha Bello" />
+      <DashboardHeader title="Applications" subtitle="Manage customer registrations and internal review" />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

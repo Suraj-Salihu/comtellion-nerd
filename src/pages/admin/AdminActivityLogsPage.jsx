@@ -4,7 +4,7 @@ import { recentActivities } from '../../data/mockData';
 export default function AdminActivityLogsPage() {
   return (
     <div>
-      <DashboardHeader title="Activity Logs" subtitle="Latest operational actions and audits" userName="Aisha Bello" />
+      <DashboardHeader title="Activity Logs" subtitle="Latest operational actions and audits" />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="space-y-4">

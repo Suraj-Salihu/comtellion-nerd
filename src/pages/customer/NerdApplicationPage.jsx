@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, ShieldAlert, Upload, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import FormInput from '../../components/common/FormInput';
 import FormSelect from '../../components/common/FormSelect';
-import { useDemoPortal } from '../../hooks/useDemoPortal';
+import { useAuth } from '../../hooks/useAuth';
+import {
+  createApplicationRecord,
+  getApplicationDocumentContentType,
+  uploadApplicationDocuments,
+  validateApplicationDocuments,
+} from '../../services/applicationService';
 
 const steps = ['Bio-data', 'Contact & Next of Kin', 'Academic Data', 'Supervisors', 'Documents', 'Review'];
 
@@ -36,7 +42,7 @@ const fieldGroups = [
     { name: 'surname', label: 'Surname' },
     { name: 'sex', label: 'Sex', type: 'select', options: ['Male', 'Female'] },
     { name: 'dateOfBirth', label: 'Date of birth', type: 'date' },
-    { name: 'nin', label: 'NIN (11 digits)', maxLength: 11, inputMode: 'numeric', pattern: '[0-9]{11}', helper: 'Enter exactly 11 digits. This value stays in this browser session only.' },
+    { name: 'nin', label: 'NIN (11 digits)', maxLength: 11, inputMode: 'numeric', pattern: '[0-9]{11}', helper: 'Enter exactly 11 digits. It will be stored with your application and visible to you and authorized staff.' },
   ],
   [
     { name: 'nationality', label: 'Nationality' },
@@ -70,9 +76,9 @@ const personFields = (prefix, title) => [
 ];
 
 const documentFields = [
-  { name: 'passport', label: 'Passport photo', accept: 'image/*' },
-  { name: 'identity', label: 'Means of ID (NIN)', accept: 'image/*,.pdf' },
-  { name: 'academicCertificate', label: 'Project certification page / degree certificate', accept: 'image/*,.pdf' },
+  { name: 'passport', label: 'Passport photo', accept: 'image/jpeg,image/png' },
+  { name: 'identity', label: 'Means of ID (NIN)', accept: 'image/jpeg,image/png,.pdf' },
+  { name: 'academicCertificate', label: 'Project certification page / degree certificate', accept: 'image/jpeg,image/png,.pdf' },
   { name: 'projectWork', label: 'Full project work', accept: '.pdf,.doc,.docx' },
 ];
 
@@ -113,13 +119,17 @@ function Field({ field, value, onChange, required }) {
 }
 
 export default function NerdApplicationPage() {
-  const { createApplication } = useDemoPortal();
+  const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const [form, setForm] = useState(initialForm);
   const [files, setFiles] = useState({});
   const [notice, setNotice] = useState('');
+  const [submissionError, setSubmissionError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [createdApplicationId, setCreatedApplicationId] = useState('');
+  const [application, setApplication] = useState(null);
+  const [uploadedDocumentNames, setUploadedDocumentNames] = useState([]);
+  const pendingObjectPaths = useRef({});
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -127,7 +137,18 @@ export default function NerdApplicationPage() {
   };
 
   const updateFile = (name, file) => {
-    setFiles((previous) => ({ ...previous, [name]: file || null }));
+    setNotice('');
+    if (!file) {
+      setFiles((previous) => ({ ...previous, [name]: null }));
+      return;
+    }
+
+    try {
+      getApplicationDocumentContentType(name, file);
+      setFiles((previous) => ({ ...previous, [name]: file }));
+    } catch (error) {
+      setNotice(error.message);
+    }
   };
 
   const continueStep = (event) => {
@@ -138,7 +159,7 @@ export default function NerdApplicationPage() {
     });
 
     if (missingField) {
-      setNotice('Complete the required fields in this section before continuing. These demo form requirements should be confirmed by Comtellion before production.');
+      setNotice('Complete the required fields in this section before continuing.');
       return;
     }
 
@@ -150,10 +171,40 @@ export default function NerdApplicationPage() {
     setNotice('This draft remains only in the current page session; it has not been saved or sent.');
   };
 
-  const submitDemo = () => {
-    const application = createApplication(form, files);
-    setCreatedApplicationId(application.id);
-    setSubmitted(true);
+  const submitApplication = async () => {
+    setNotice('');
+    setSubmissionError('');
+    setIsSubmitting(true);
+    let applicationRecord = application;
+
+    try {
+      validateApplicationDocuments(files);
+      if (!user) throw new Error('You must be signed in to submit an application.');
+
+      if (!applicationRecord) {
+        applicationRecord = await createApplicationRecord(user.id, form);
+        setApplication(applicationRecord);
+      }
+
+      await uploadApplicationDocuments({
+        application: applicationRecord,
+        ownerId: user.id,
+        files,
+        uploadedDocumentNames,
+        pendingObjectPaths: pendingObjectPaths.current,
+        onDocumentUploaded: (name) => {
+          setUploadedDocumentNames((current) => current.includes(name) ? current : [...current, name]);
+        },
+      });
+
+      setSubmitted(true);
+    } catch (error) {
+      setSubmissionError(applicationRecord
+        ? `Application ${applicationRecord.reference} was saved, but document upload is incomplete. You can retry without creating another application. ${error.message}`
+        : error.message || 'Unable to submit your application. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const currentFields = currentStep < 3
@@ -173,12 +224,27 @@ export default function NerdApplicationPage() {
     return (
       <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm sm:p-12">
         <CheckCircle2 className="mx-auto h-12 w-12 text-brand-teal" />
-        <h1 className="mt-5 text-2xl font-bold text-slate-900">Demo application created</h1>
-        <p className="mx-auto mt-3 max-w-xl text-slate-600">Reference: <strong>{createdApplicationId}</strong>. This record and its document names exist only in this browser session; no personal information or files were uploaded to a server.</p>
+        <h1 className="mt-5 text-2xl font-bold text-slate-900">Application submitted</h1>
+        <p className="mx-auto mt-3 max-w-xl text-slate-600">Reference: <strong>{application.reference}</strong>. Your application and documents have been saved to your Comtellion account. Payment processing is not connected yet.</p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link to={`/customer/applications/${createdApplicationId}`} className="rounded-md border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">View customer application</Link>
-          <Link to={`/admin/applications/${createdApplicationId}`} className="rounded-md bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Open staff review</Link>
-          <button type="button" onClick={() => { setSubmitted(false); setCurrentStep(0); }} className="rounded-md border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Start another demo</button>
+          <Link to={`/customer/applications/${application.id}`} className="rounded-md border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">View application</Link>
+          <Link to="/customer/applications" className="rounded-md border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">My applications</Link>
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(false);
+              setCurrentStep(0);
+              setForm(initialForm);
+              setFiles({});
+              setApplication(null);
+              setUploadedDocumentNames([]);
+              setSubmissionError('');
+              pendingObjectPaths.current = {};
+            }}
+            className="rounded-md bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Start another application
+          </button>
         </div>
       </section>
     );
@@ -229,7 +295,7 @@ export default function NerdApplicationPage() {
           <section className="space-y-5">
             <div>
               <h2 className="text-xl font-bold text-slate-900">Supporting documents</h2>
-              <p className="mt-2 text-sm text-slate-600">Choose the four documents listed in the supplied checklist. Files are held in page memory only and are not uploaded.</p>
+              <p className="mt-2 text-sm text-slate-600">Choose the four documents listed in the supplied checklist. Files are uploaded to private storage and are visible to you and authorized staff.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {documentFields.map((field) => (
@@ -254,7 +320,7 @@ export default function NerdApplicationPage() {
             </div>
             <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>These files contain sensitive identity and academic information. Do not select real documents in this demo.</p>
+              <p>These files contain sensitive identity and academic information. Only submit documents you are authorized to provide.</p>
             </div>
           </section>
         )}
@@ -285,12 +351,13 @@ export default function NerdApplicationPage() {
               ))}
             </div>
             <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
-              Submitting this demo will not send your data, process payment, or create an official NERD registration.
+              Submitting stores your personal details and documents in Comtellion's Supabase portal for application processing. Your account and authorized staff can access them. Payment processing is not connected. Confirm the privacy notice and retention requirements before accepting real customer applications.
             </div>
           </section>
         )}
 
         {notice && <p role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
+        {submissionError && <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{submissionError}</p>}
 
         <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <button type="button" onClick={() => { setNotice(''); setCurrentStep((step) => Math.max(step - 1, 0)); }} disabled={currentStep === 0} className="inline-flex items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
@@ -303,8 +370,8 @@ export default function NerdApplicationPage() {
                 Continue <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
-              <button type="button" onClick={submitDemo} className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
-                <Upload className="h-4 w-4" /> Submit demo only
+              <button type="button" onClick={submitApplication} disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+                <Upload className="h-4 w-4" /> {isSubmitting ? 'Submitting…' : application ? 'Retry document upload' : 'Submit application'}
               </button>
             )}
           </div>

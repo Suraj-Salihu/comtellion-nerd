@@ -1,6 +1,7 @@
-import { CreditCard, FileText, HelpCircle, LayoutDashboard, LogOut, MessageSquareText, UserRound, PlusCircle, Bell } from 'lucide-react';
+import { CreditCard, FileText, HelpCircle, LayoutDashboard, MessageSquareText, UserRound, PlusCircle, Bell } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { customerNavItems } from '../../config/site';
+import SignOutButton from '../auth/SignOutButton';
 
 const iconMap = {
   'Overview': LayoutDashboard,
@@ -11,7 +12,6 @@ const iconMap = {
   'Notifications': Bell,
   'Profile': UserRound,
   'Help and Support': HelpCircle,
-  'Logout': LogOut,
 };
 
 export default function CustomerSidebar() {
@@ -24,7 +24,7 @@ export default function CustomerSidebar() {
         </div>
 
         <nav aria-label="Customer navigation" className="flex gap-1 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
-          {customerNavItems.map((item) => {
+          {customerNavItems.filter((item) => item.label !== 'Logout').map((item) => {
             const Icon = iconMap[item.label] || MessageSquareText;
             return (
               <NavLink
@@ -41,6 +41,7 @@ export default function CustomerSidebar() {
               </NavLink>
             );
           })}
+          <SignOutButton className="mt-2 flex w-full shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-200 hover:text-slate-800 lg:mt-1 lg:gap-3 lg:rounded-xl" />
         </nav>
       </div>
     </aside>

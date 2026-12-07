@@ -3,7 +3,7 @@ import DashboardHeader from '../../components/layout/DashboardHeader';
 export default function AdminCustomersPage() {
   return (
     <div>
-      <DashboardHeader title="Customer Management" subtitle="View customer accounts and registration activity" userName="Aisha Bello" />
+      <DashboardHeader title="Customer Management" subtitle="View customer accounts and registration activity" />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="overflow-x-auto">

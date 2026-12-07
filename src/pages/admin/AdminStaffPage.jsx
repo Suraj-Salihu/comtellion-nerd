@@ -4,7 +4,7 @@ import { staffMembers } from '../../data/mockData';
 export default function AdminStaffPage() {
   return (
     <div>
-      <DashboardHeader title="Staff Management" subtitle="Manage team roles and user access" userName="Aisha Bello" />
+      <DashboardHeader title="Staff Management" subtitle="Manage team roles and user access" />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-5 flex justify-end">

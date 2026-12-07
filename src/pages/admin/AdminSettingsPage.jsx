@@ -3,7 +3,7 @@ import DashboardHeader from '../../components/layout/DashboardHeader';
 export default function AdminSettingsPage() {
   return (
     <div>
-      <DashboardHeader title="Settings" subtitle="Configure registry and operational preferences" userName="Aisha Bello" />
+      <DashboardHeader title="Settings" subtitle="Configure registry and operational preferences" />
 
       <div className="grid gap-6 xl:grid-cols-2">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

@@ -5,7 +5,7 @@ import { paymentHistory } from '../../data/mockData';
 export default function AdminPaymentsPage() {
   return (
     <div>
-      <DashboardHeader title="Payments" subtitle="Review all transaction activity and payment statuses" userName="Aisha Bello" />
+      <DashboardHeader title="Payments" subtitle="Review all transaction activity and payment statuses" />
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="overflow-x-auto">

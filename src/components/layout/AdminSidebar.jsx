@@ -1,6 +1,7 @@
-import { BarChart3, BellRing, CreditCard, FileText, FolderCog, LayoutDashboard, Settings, ShieldCheck, Users, LogOut } from 'lucide-react';
+import { BarChart3, BellRing, CreditCard, FileText, FolderCog, LayoutDashboard, Settings, ShieldCheck, Users } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { adminNavItems } from '../../config/site';
+import SignOutButton from '../auth/SignOutButton';
 
 const iconMap = {
   Overview: LayoutDashboard,
@@ -41,10 +42,7 @@ export default function AdminSidebar() {
               </NavLink>
             );
           })}
-          <NavLink to="/" className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
-            <LogOut className="h-4 w-4" />
-            Exit portal
-          </NavLink>
+          <SignOutButton className="mt-4 flex w-full shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white" />
         </nav>
       </div>
     </aside>

@@ -3,7 +3,7 @@ import DashboardHeader from '../../components/layout/DashboardHeader';
 export default function AdminReportsPage() {
   return (
     <div>
-      <DashboardHeader title="Reports and Analytics" subtitle="Performance summaries for registrations and revenue" userName="Aisha Bello" />
+      <DashboardHeader title="Reports and Analytics" subtitle="Performance summaries for registrations and revenue" />
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {[

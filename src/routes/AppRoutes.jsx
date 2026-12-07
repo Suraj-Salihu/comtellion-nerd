@@ -32,6 +32,7 @@ import AdminReportsPage from '../pages/admin/AdminReportsPage';
 import AdminActivityLogsPage from '../pages/admin/AdminActivityLogsPage';
 import AdminSettingsPage from '../pages/admin/AdminSettingsPage';
 import NotFoundPage from '../pages/NotFoundPage';
+import ProtectedRoute from '../components/auth/ProtectedRoute';
 
 export default function AppRoutes() {
   return (
@@ -52,29 +53,33 @@ export default function AppRoutes() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
-      <Route path="/customer" element={<CustomerLayout />}>
-        <Route path="dashboard" element={<CustomerDashboardPage />} />
-        <Route path="applications" element={<ApplicationListPage />} />
-        <Route path="applications/new" element={<NewApplicationPage />} />
-        <Route path="applications/:id" element={<ApplicationDetailPage />} />
-        <Route path="payments" element={<PaymentsPage />} />
-        <Route path="documents" element={<DocumentsPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="help" element={<CustomerDashboardPage />} />
+      <Route element={<ProtectedRoute allowedRoles={['customer']} />}>
+        <Route path="/customer" element={<CustomerLayout />}>
+          <Route path="dashboard" element={<CustomerDashboardPage />} />
+          <Route path="applications" element={<ApplicationListPage />} />
+          <Route path="applications/new" element={<NewApplicationPage />} />
+          <Route path="applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="help" element={<CustomerDashboardPage />} />
+        </Route>
       </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route path="dashboard" element={<AdminDashboardPage />} />
-        <Route path="applications" element={<AdminApplicationsPage />} />
-        <Route path="applications/:id" element={<AdminApplicationDetailPage />} />
-        <Route path="payments" element={<AdminPaymentsPage />} />
-        <Route path="customers" element={<AdminCustomersPage />} />
-        <Route path="staff" element={<AdminStaffPage />} />
-        <Route path="notifications" element={<AdminNotificationsPage />} />
-        <Route path="reports" element={<AdminReportsPage />} />
-        <Route path="activity-logs" element={<AdminActivityLogsPage />} />
-        <Route path="settings" element={<AdminSettingsPage />} />
+      <Route element={<ProtectedRoute allowedRoles={['admin', 'staff']} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="applications" element={<AdminApplicationsPage />} />
+          <Route path="applications/:id" element={<AdminApplicationDetailPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
+          <Route path="customers" element={<AdminCustomersPage />} />
+          <Route path="staff" element={<AdminStaffPage />} />
+          <Route path="notifications" element={<AdminNotificationsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="activity-logs" element={<AdminActivityLogsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
